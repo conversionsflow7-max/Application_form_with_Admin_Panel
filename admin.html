@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: left;
+    }
+
+    th {
+      background-color: #f4f4f4;
+    }
+
+    button {
+      background-color: red;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      opacity: 0.8;
+    }
+  </style>
+
+</head>
+<body>
+
+  <h2>Applications Admin Panel</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="applicationsTable">
+    </tbody>
+  </table>
+
+  <script>
+    // Fetch and display applications
+    async function loadApplications() {
+      try {
+        const response = await fetch("http://localhost:3000/applications");
+        const applications = await response.json();
+        const table = document.getElementById("applicationsTable");
+
+        table.innerHTML = "";
+
+        applications.forEach((app) => {
+          table.innerHTML += `
+            <tr>
+              <td>${app.name}</td>
+              <td>${app.email}</td>
+              <td>${app.phone}</td>
+              <td>
+                <button style="background-color: #007BFF; margin-right: 5px;" onclick="editApplication('${app._id}', '${app.name}', '${app.email}', '${app.phone}')">
+                  Edit
+                </button>
+                <button onclick="deleteApplication('${app._id}')">
+                  Delete
+                </button>
+              </td>
+            </tr>
+          `;
+        });
+
+      } catch (error) {
+        console.log(error);
+      }
+    }
+
+    // Trigger edit prompts and send PUT request
+    async function editApplication(id, currentName, currentEmail, currentPhone) {
+      const newName = prompt("Update name:", currentName);
+      const newEmail = prompt("Update email:", currentEmail);
+      const newPhone = prompt("Update phone:", currentPhone);
+
+      if (newName && newEmail && newPhone) {
+        try {
+          await fetch(`http://localhost:3000/applications/${id}`, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ name: newName, email: newEmail, phone: newPhone })
+          });
+
+          loadApplications();
+        } catch (error) {
+          console.log("Error updating application:", error);
+        }
+      }
+    }
+
+    // Send DELETE request
+    async function deleteApplication(id) {
+      try {
+        await fetch(`http://localhost:3000/applications/${id}`, {
+          method: "DELETE"
+        });
+
+        loadApplications();
+
+      } catch (error) {
+        console.log(error);
+      }
+    }
+
+    // Initialize table on page load
+    loadApplications();
+  </script>
+
+</body>
+</html>
